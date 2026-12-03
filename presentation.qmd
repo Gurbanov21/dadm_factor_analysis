@@ -18,6 +18,7 @@ format:
     code-line-numbers: false
     pdf-separate-fragments: false
     html-math-method: plain
+    code-copy: true
 execute:
   echo: true
   warning: false
@@ -34,6 +35,21 @@ library(ggplot2)
 survey <- read.csv("data/customer_survey.csv")
 items  <- survey[, 1:12]
 ```
+
+## What is this talk about?
+
+**Factor analysis** is a statistical method that finds a few **hidden themes** (factors) behind many survey questions — e.g. 12 customer questions → **Product**, **Service**, **Price**. Managers can then focus on a few drivers instead of many single numbers.
+
+**Today:**
+
+1. The business problem and the idea of factor analysis
+2. Six steps in R (with real code and results)
+3. From factors to a business decision
+4. Your exercise in R (≈ 15 minutes)
+
+::: notes
+This slide tells the audience what the talk is about before any details. Say it in your own words: factor analysis groups many questions into a few hidden themes, so managers can focus on what really matters.
+:::
 
 ## The business problem
 
