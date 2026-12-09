@@ -7,6 +7,10 @@ author:
     affiliations: Fresenius University of Applied Science
 date: 2026-12-16
 date-format: long
+title-slide-attributes:
+  data-background-image: qr_code.png
+  data-background-size: 190px
+  data-background-position: bottom 40px right 50px
 format:
   revealjs:
     embed-resources: true
@@ -267,12 +271,21 @@ apply(L5, 2, function(x) paste(rownames(L5)[abs(x) > 0.4], collapse = ", "))
 
 ## Key takeaways
 
+:::: {.columns}
+::: {.column width="68%"}
 - Factor analysis turns **many correlated variables** into **a few meaningful factors**
 - In R: `KMO()` → `fa.parallel()` → `fa()` → name → use scores
 - The analyst makes decisions: number of factors, rotation, names; **report them**
 - Business value: focus on the **drivers that matter**
+:::
+::: {.column width="32%"}
+![](qr_code.png){width="210"}
 
-**Handout, slides, and code:** <https://gurbanov21.github.io/dadm_factor_analysis/>
+Slides, handout & code
+:::
+::::
+
+<https://gurbanov21.github.io/dadm_factor_analysis/>
 
 ## References
 
