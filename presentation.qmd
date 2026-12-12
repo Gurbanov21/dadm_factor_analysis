@@ -234,36 +234,26 @@ theme_scores() gives every customer one score per theme and names them automatic
 
 ## Where is factor analysis used?
 
-- **Marketing:** what drives customer satisfaction; the SERVQUAL service scale [@Parasuraman1988SERVQUAL]
-- **HR:** employee surveys (e.g. what drives motivation)
-- **Finance:** common risk factors behind many stock prices
+- **Marketing:** what drives customer satisfaction; the SERVQUAL scale [@Parasuraman1988SERVQUAL]
+- **HR:** employee surveys
+- **Finance:** common risk factors behind stock prices
 
 **Be careful:**
 
 - Bad questions → bad themes
-- Don't trust only the old rule "eigenvalue > 1" [@Costello2005Best]
+- Don't trust only the rule "eigenvalue > 1" [@Costello2005Best]
 - Theme names are interpretations → check them with new data
 
 ## Exercise: Kahoot quiz 🎮
 
-:::: {.columns}
-::: {.column width="62%"}
-1. Take your phone
-2. Go to **kahoot.it**
-3. Enter the **Game PIN** shown on the screen
-4. Choose a nickname
+::: {style="text-align:center; margin-top:1.5em;"}
+[Kahoot time! 📱]{style="font-size:2.4em; font-weight:700; color:#1d4e89;"}
 
-**10 short questions** about today's talk — fastest correct answers win!
+[Get your phone ready and scan the QR code on the next screen.]{style="font-size:1.3em;"}
 :::
-::: {.column width="38%"}
-![](qr_code.png){width="230"}
-
-*No Kahoot? Scan the QR code → "Quiz" on my website.*
-:::
-::::
 
 ::: notes
-Switch to Kahoot (browser tab), click Start and show the Game PIN. If Kahoot does not work, use the backup quiz on the website (quiz.html).
+Switch to the Chrome tab with your Kahoot and click Start. Kahoot shows its own QR code and Game PIN. Backup if Kahoot fails: the quiz page on the website (same 10 questions).
 :::
 
 ## Key takeaways
@@ -278,7 +268,7 @@ Switch to Kahoot (browser tab), click Start and show the Game PIN. If Kahoot doe
 ::: {.column width="32%"}
 ![](qr_code.png){width="210"}
 
-Slides, handout, code & quiz
+Slides, handout & code
 :::
 ::::
 
