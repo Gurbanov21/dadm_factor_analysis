@@ -1329,11 +1329,32 @@ display:block!important;
 </section>
 <section id="the-idea-of-factor-analysis" class="slide level2">
 <h2>The idea of factor analysis</h2>
-<p>Customers who rate <strong>quality</strong> high usually also rate <strong>design</strong> and <strong>durability</strong> high → their answers <strong>move together</strong> → one hidden theme: <strong>Product</strong>.</p>
-<ul>
-<li><strong>Factor</strong> = a hidden theme behind several questions <span class="citation" data-cites="Hair2019Multivariate">(<a href="#/references" role="doc-biblioref" onclick>Hair et al., 2019</a>)</span></li>
-<li><strong>Loading</strong> = how strongly a question belongs to a theme (<strong>0</strong> = not at all, <strong>1</strong> = completely)</li>
-</ul>
+<p>Answers to <em>quality</em>, <em>design</em> and <em>durability</em> <strong>move together</strong> → one hidden theme (<strong>factor</strong>): <strong>Product</strong> <span class="citation" data-cites="Hair2019Multivariate">(<a href="#/references" role="doc-biblioref" onclick>Hair et al., 2019</a>)</span>.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Product</th>
+<th>Service</th>
+<th>Price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>quality</td>
+<td><strong>0.76</strong></td>
+<td>0.00</td>
+<td>0.05</td>
+</tr>
+<tr class="even">
+<td>delivery</td>
+<td>0.03</td>
+<td><strong>0.70</strong></td>
+<td>−0.05</td>
+</tr>
+</tbody>
+</table>
+<p>These numbers are <strong>loadings</strong> (symbol <strong>λ</strong>, “lambda”): how strongly a question belongs to a theme (<strong>0</strong> = not at all, <strong>1</strong> = completely).</p>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -1343,12 +1364,12 @@ display:block!important;
 <p><strong>In plain words</strong></p>
 </div>
 <div class="callout-content">
-<p>Factor analysis finds questions that people answer <strong>in a similar way</strong> and groups them into a few themes.</p>
+<p><em>quality</em> belongs to <strong>Product</strong>, <em>delivery</em> to <strong>Service</strong>. Factor analysis finds these groups for us.</p>
 </div>
 </div>
 </div>
 <aside class="notes">
-<p>The idea is old: Spearman (1904) explained school grades with one hidden “general intelligence”. Technical background (only if asked): factor analysis models the shared variance of the items; PCA summarises the total variance. Details and the formula are in the handout.</p>
+<p>The idea is old: Spearman (1904) explained school grades with one hidden “general intelligence”. The two rows are real results from our data (Step 4). Technical background (only if asked): factor analysis models the shared variance of the items; PCA summarises the total variance. Details and the formula are in the handout.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1372,8 +1393,8 @@ display:block!important;
 <thead>
 <tr class="header">
 <th>Step</th>
-<th>Question</th>
-<th>R function</th>
+<th>Question in plain words</th>
+<th>R command we use</th>
 </tr>
 </thead>
 <tbody>
@@ -1389,7 +1410,7 @@ display:block!important;
 </tr>
 <tr class="odd">
 <td>3. How many themes?</td>
-<td>Real themes or noise?</td>
+<td>Real themes or just noise?</td>
 <td><code>fa.parallel()</code></td>
 </tr>
 <tr class="even">
@@ -1400,7 +1421,7 @@ display:block!important;
 <tr class="odd">
 <td>5. Name the themes</td>
 <td>What do they have in common?</td>
-<td>our interpretation</td>
+<td><em>(we decide ourselves)</em></td>
 </tr>
 <tr class="even">
 <td>6. Decide</td>
@@ -1409,7 +1430,7 @@ display:block!important;
 </tr>
 </tbody>
 </table>
-<p>All from the R package <code>psych</code> <span class="citation" data-cites="Revelle2026psych">(<a href="#/references" role="doc-biblioref" onclick>Revelle, 2026</a>)</span>. Thresholds like 0.6 are <strong>rules of thumb</strong>.</p>
+<p><strong>What is an R command (function)?</strong> A ready-made tool in R: you write its <strong>name</strong> and, in brackets, <strong>what to use it on</strong> — R does the job. Example: <code>KMO(items)</code> = “check if the answers in <em>items</em> are suitable”. All commands come from the R package <code>psych</code> (a free toolbox) <span class="citation" data-cites="Revelle2026psych">(<a href="#/references" role="doc-biblioref" onclick>Revelle, 2026</a>)</span>. Thresholds like 0.6 are <strong>rules of thumb</strong>.</p>
 </section>
 <section id="steps-12-is-the-data-good-enough" class="slide level2">
 <h2>Steps 1–2: Is the data good enough?</h2>

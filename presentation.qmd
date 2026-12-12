@@ -87,31 +87,35 @@ Start with the story: a company collects survey data but cannot act on twelve se
 
 ## The idea of factor analysis
 
-Customers who rate **quality** high usually also rate **design** and **durability** high → their answers **move together** → one hidden theme: **Product**.
+Answers to *quality*, *design* and *durability* **move together** → one hidden theme (**factor**): **Product** [@Hair2019Multivariate].
 
-- **Factor** = a hidden theme behind several questions [@Hair2019Multivariate]
-- **Loading** = how strongly a question belongs to a theme (**0** = not at all, **1** = completely)
+| Question | Product | Service | Price |
+|---|---|---|---|
+| quality | **0.76** | 0.00 | 0.05 |
+| delivery | 0.03 | **0.70** | −0.05 |
+
+These numbers are **loadings** (symbol **λ**, "lambda"): how strongly a question belongs to a theme (**0** = not at all, **1** = completely).
 
 ::: {.callout-tip title="In plain words"}
-Factor analysis finds questions that people answer **in a similar way** and groups them into a few themes.
+*quality* belongs to **Product**, *delivery* to **Service**. Factor analysis finds these groups for us.
 :::
 
 ::: notes
-The idea is old: Spearman (1904) explained school grades with one hidden "general intelligence". Technical background (only if asked): factor analysis models the shared variance of the items; PCA summarises the total variance. Details and the formula are in the handout.
+The idea is old: Spearman (1904) explained school grades with one hidden "general intelligence". The two rows are real results from our data (Step 4). Technical background (only if asked): factor analysis models the shared variance of the items; PCA summarises the total variance. Details and the formula are in the handout.
 :::
 
 ## Six simple steps {.smaller}
 
-| Step | Question | R function |
+| Step | Question in plain words | R command we use |
 |---|---|---|
 | 1. Check the data | Enough answers? Any missing? | `dim()`, `is.na()` |
 | 2. Suitability | Do answers move together? | `KMO()` |
-| 3. How many themes? | Real themes or noise? | `fa.parallel()` |
+| 3. How many themes? | Real themes or just noise? | `fa.parallel()` |
 | 4. Find the themes | Which question → which theme? | `fa()` |
-| 5. Name the themes | What do they have in common? | our interpretation |
+| 5. Name the themes | What do they have in common? | *(we decide ourselves)* |
 | 6. Decide | Which theme matters most? | `lm()` |
 
-All from the R package `psych` [@Revelle2026psych]. Thresholds like 0.6 are **rules of thumb**.
+**What is an R command (function)?** A ready-made tool in R: you write its **name** and, in brackets, **what to use it on** — R does the job. Example: `KMO(items)` = "check if the answers in *items* are suitable". All commands come from the R package `psych` (a free toolbox) [@Revelle2026psych]. Thresholds like 0.6 are **rules of thumb**.
 
 ## Steps 1–2: Is the data good enough?
 
