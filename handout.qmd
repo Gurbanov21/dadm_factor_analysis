@@ -164,7 +164,7 @@ Regressing overall satisfaction on the three factor scores shows how strongly ea
 
 - @Hair2019Multivariate, chapter 3, gives a business-oriented textbook introduction; @Costello2005Best offer four short, practical recommendations.
 - The vignette "An introduction to the psych package" (`vignette("intro", package = "psych")`) explains all functions used here.
-- For practice, the `bfi` data set in psych contains 25 personality items from 2,800 people [@Goldberg1999Broad]; it is used in the exercise of my presentation.
+- For practice, the `bfi` data set in psych contains 25 personality items from 2,800 people [@Goldberg1999Broad]; it is a good data set for further practice.
 
 # References {.unnumbered}
 

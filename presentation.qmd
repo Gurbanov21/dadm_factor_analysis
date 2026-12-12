@@ -38,6 +38,18 @@ library(psych)
 library(ggplot2)
 survey <- read.csv("data/customer_survey.csv")
 items  <- survey[, 1:12]
+
+# Helper: one score per customer for each theme, with readable names.
+# R labels the factors ML1, ML2, ML3 (the order can change), so each factor
+# is named after its clearest question.
+theme_scores <- function(fit) {
+  L <- unclass(fit$loadings)
+  markers <- c(Product = "quality", Service = "support", Price = "price_fair")
+  scores <- as.data.frame(fit$scores)
+  names(scores) <- names(markers)[apply(abs(L[markers, names(scores)]), 2, which.max)]
+  scores
+}
+blue <- "#1d4e89"; gold <- "#d9a441"; grey <- "#9aa5b1"
 ```
 
 ## What is this talk about?
@@ -47,9 +59,9 @@ items  <- survey[, 1:12]
 **Today:**
 
 1. The business problem and the idea of factor analysis
-2. Six steps in R (with real code and results)
-3. From factors to a business decision
-4. Your exercise in R (≈ 15 minutes)
+2. Six simple steps in R (with real code and results)
+3. From themes to a business decision
+4. Exercise: a Kahoot quiz for you 🎮
 
 ::: notes
 This slide tells the audience what the talk is about before any details. Say it in your own words: factor analysis groups many questions into a few hidden themes, so managers can focus on what really matters.
@@ -67,109 +79,102 @@ An online shop asks **400 customers** to rate **12 statements** (1 = strongly di
 
 **Question for management:** Which *few* things really drive customer satisfaction, and where should we invest?
 
-Twelve questions → twelve decisions? **No.** We need fewer, meaningful dimensions.
+Twelve questions → twelve decisions? **No.** We need a few meaningful themes.
 
 ::: notes
-Start with the story: a company collects survey data but cannot act on twelve separate numbers. Factor analysis is the tool that reduces them to a few ideas. Note: the data are simulated for teaching, so we know the true structure.
+Start with the story: a company collects survey data but cannot act on twelve separate numbers. Factor analysis reduces them to a few themes. The data are simulated for teaching, so we know the true structure.
 :::
 
-## What is factor analysis?
+## The idea of factor analysis
 
-- Many observed variables are explained by a few hidden **latent factors** [@Hair2019Multivariate; @Spearman1904General]
+Customers who rate **quality** high usually also rate **design** and **durability** high → their answers **move together** → one hidden theme: **Product**.
 
-::: {style="text-align:center; font-size:1.2em;"}
-*x*~j~ = λ~j1~ *F*~1~ + … + λ~jm~ *F*~m~ + ε~j~
+- **Factor** = a hidden theme behind several questions [@Hair2019Multivariate]
+- **Loading** = how strongly a question belongs to a theme (**0** = not at all, **1** = completely)
+
+::: {.callout-tip title="In plain words"}
+Factor analysis finds questions that people answer **in a similar way** and groups them into a few themes.
 :::
-
-- λ = **loading**: how strongly an item belongs to a factor
-- **EFA vs. PCA:** PCA summarises *all* variance; EFA models only the *shared* variance [@Fabrigar1999Evaluating]
 
 ::: notes
-A loading shows how strongly an item is related to a factor. In an orthogonal solution it equals the correlation; after an oblique rotation like oblimin it is a regression-like weight (pattern loading). Communality h2 = share of an item explained by the factors (for standardized items). The idea goes back to Spearman (1904), who explained school grades with one general intelligence factor.
+The idea is old: Spearman (1904) explained school grades with one hidden "general intelligence". Technical background (only if asked): factor analysis models the shared variance of the items; PCA summarises the total variance. Details and the formula are in the handout.
 :::
 
-## Workflow in six steps
+## Six simple steps {.smaller}
 
-1. **Check data**: size, missing values, n ≥ 100–200
-2. **Suitability**: KMO > 0.6, Bartlett's test significant
-3. **How many factors?** Parallel analysis [@Horn1965Rationale]
-4. **Extract & rotate**: ML + oblimin (factors may correlate)
-5. **Interpret & name** the factors (loadings > 0.3–0.4)
-6. **Use** the results: reliability, factor scores → decisions
+| Step | Question | R function |
+|---|---|---|
+| 1. Check the data | Enough answers? Any missing? | `dim()`, `is.na()` |
+| 2. Suitability | Do answers move together? | `KMO()` |
+| 3. How many themes? | Real themes or noise? | `fa.parallel()` |
+| 4. Find the themes | Which question → which theme? | `fa()` |
+| 5. Name the themes | What do they have in common? | our interpretation |
+| 6. Decide | Which theme matters most? | `lm()` |
 
-Thresholds are **rules of thumb**, not strict laws · all in R package `psych` [@Revelle2026psych]
+All from the R package `psych` [@Revelle2026psych]. Thresholds like 0.6 are **rules of thumb**.
 
-## Step 1–2: Is the data suitable?
+## Steps 1–2: Is the data good enough?
 
 ```{r}
 library(psych)
-survey <- read.csv("data/customer_survey.csv")
-items  <- survey[, 1:12]          # the 12 rating items
-dim(items)                        # 400 customers, 12 items
-sum(is.na(items))                 # no missing values
-
-KMO(items)$MSA                    # rule of thumb: > 0.6
-cortest.bartlett(cor(items), n = nrow(items))$p.value
+survey <- read.csv("data/customer_survey.csv")   # load the survey
+items  <- survey[, 1:12]                          # keep the 12 questions
+dim(items)                                        # how many customers and questions?
+sum(is.na(items))                                 # how many missing answers?
+KMO(items)$MSA                                    # suitability (rule of thumb: > 0.6)
 ```
 
-✅ KMO ≈ 0.79 (above 0.6) and Bartlett's *p* < .001 → items are correlated enough.
-
-::: notes
-KMO compares correlations with partial correlations. Bartlett tests whether the correlation matrix is different from an identity matrix (no correlations). Both are fine here.
+::: {.callout-tip title="In plain words"}
+**400 customers**, **12 questions**, **no missing answers**. KMO = **0.79** is above 0.6, and Bartlett's test is significant (*p* < .001) → the answers move together ✓
 :::
 
-## Step 3: How many factors?
+::: notes
+KMO compares correlations with partial correlations; 0.6 is a common minimum. Bartlett's test (cortest.bartlett) checks whether the questions are correlated at all; its p-value is far below 0.001. Live: run the block "Slide 6" in demo_live.R.
+:::
+
+## Step 3: How many themes?
 
 ```{r}
-#| fig-height: 3.3
-#| fig-width: 9
+#| results: hide
 set.seed(1)
-pa <- fa.parallel(items, fa = "fa", main = "Parallel analysis")
+pa <- fa.parallel(items, fa = "fa", plot = FALSE)   # compare our data with random data
 ```
-
-Keep factors whose eigenvalue is **above the random-data line** → **3 factors**.
-
-::: notes
-Parallel analysis compares our eigenvalues with eigenvalues from random data of the same size. The Kaiser rule (eigenvalue > 1) often gives too many factors. The scree plot "elbow" is another visual help.
-:::
-
-## Step 4: Extract and rotate
-
-```{r}
-fit <- fa(items, nfactors = 3, rotate = "oblimin", fm = "ml")
-L <- unclass(fa.sort(fit)$loadings)       # sorted loadings
-L[abs(L) < 0.3] <- NA                     # hide small loadings
-print(round(L, 2), na.print = "")
-```
-
-::: notes
-fm = "ml" is maximum likelihood. Oblimin is an oblique rotation: it allows factors to correlate, which is realistic in business. Every item loads on exactly one factor - a clean structure.
-:::
-
-## Robustness: is ML okay for Likert items?
-
-Likert items are ordinal → check with **principal axis** and **polychoric** correlations:
-
-```{r}
-fit_pa   <- fa(items, nfactors = 3, rotate = "oblimin", fm = "pa")
-fit_poly <- fa(items, nfactors = 3, rotate = "oblimin", cor = "poly")
-round(factor.congruence(fit, fit_pa), 2)     # 1 = identical factor
-round(factor.congruence(fit, fit_poly), 2)
-```
-
-Congruence ≈ 1.00 → the **same three factors** with every method → results are robust.
-
-::: notes
-Maximum likelihood assumes roughly normal, continuous data. Our items are 7-point Likert items, which are ordinal. So I checked: with principal axis factoring and with polychoric correlations, Tucker's congruence is about 1.00 for each factor, the largest loading difference is only 0.03. The order of the columns may differ, but each factor finds its twin.
-:::
-
-## Step 5: Interpret and name
 
 ```{r}
 #| echo: false
-#| fig-height: 4.4
+#| fig-height: 3.6
+#| fig-width: 9
+ev <- data.frame(n = rep(1:12, 2),
+                 value = c(pa$fa.values, pa$fa.sim),
+                 data = rep(c("Our data", "Random data (noise)"), each = 12))
+ggplot(ev, aes(n, value, colour = data, linetype = data)) +
+  annotate("rect", xmin = 0.6, xmax = 3.4, ymin = -0.6, ymax = 2.8, alpha = .15, fill = gold) +
+  geom_line(linewidth = 1) + geom_point(size = 3) +
+  annotate("text", x = 5.2, y = 2.2, label = "← 3 real themes", colour = blue, size = 5, fontface = "bold") +
+  scale_colour_manual(values = c(blue, grey)) +
+  scale_x_continuous(breaks = 1:12) +
+  labs(x = "Theme number", y = "Strength", colour = NULL, linetype = NULL) +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "top", plot.background = element_rect(fill = "#eef2f7", colour = NA))
+```
+
+**In plain words:** keep only themes that are **stronger than random noise** → **3 themes**.
+
+::: notes
+Parallel analysis (Horn, 1965) compares the eigenvalues ("strength") of our data with those of random data of the same size. Only the first three are above the noise. The old rule "eigenvalue > 1" often keeps too many factors.
+:::
+
+## Steps 4–5: Find and name the themes
+
+```{r}
+fit <- fa(items, nfactors = 3, rotate = "oblimin", fm = "ml")   # find 3 themes
+```
+
+```{r}
+#| echo: false
+#| fig-height: 4.2
 #| fig-width: 8
-#| out-width: "64%"
+#| out-width: "56%"
 L <- unclass(fit$loadings)
 markers <- c(Product = "quality", Service = "support", Price = "price_fair")
 fac_name <- names(markers)[apply(abs(L[markers, ]), 2, which.max)]
@@ -181,107 +186,99 @@ Ld$item <- factor(Ld$item, levels = rev(colnames(items)))
 ggplot(Ld, aes(factor, item, fill = loading)) +
   geom_tile(colour = "white") +
   geom_text(aes(label = sprintf("%.2f", loading)), size = 4.6) +
-  scale_fill_gradient2(low = "#c0504d", mid = "white", high = "#1d4e89", limits = c(-1, 1)) +
+  scale_fill_gradient2(low = "#c0504d", mid = "white", high = blue, limits = c(-1, 1)) +
   labs(x = NULL, y = NULL, fill = "Loading") +
   theme_minimal(base_size = 16) +
-  theme(plot.background = element_rect(fill = "#eef2f7", colour = NA),
-        panel.grid = element_blank())
+  theme(plot.background = element_rect(fill = "#eef2f7", colour = NA), panel.grid = element_blank())
 ```
 
-Each item loads strongly on **one** factor only → a clean, easy-to-name structure.
+**In plain words:** dark blue = the question belongs to this theme. Each question belongs to **one** theme → **Product · Service · Price**. Checked with two other methods → same result (see handout).
 
-## Step 6: From factors to a decision
+::: notes
+fa() runs the factor analysis: 3 factors, maximum likelihood (fm = "ml"), oblimin rotation (themes may be correlated, which is realistic). Robustness: principal axis factoring and polychoric correlations give the same three factors (congruence about 1.00); details in the handout. Naming is an interpretation based on the questions.
+:::
+
+## Step 6: Which theme matters most?
 
 ```{r}
-L <- unclass(fit$loadings)
-markers <- c(Product = "quality", Service = "support", Price = "price_fair")
-scores <- as.data.frame(fit$scores)
-# name each factor after its clearest item (step 5)
-colnames(scores) <- names(markers)[apply(abs(L[markers, colnames(scores)]), 2, which.max)]
-model <- lm(survey$satisfaction ~ Product + Service + Price, data = scores)
-res <- summary(model)$coefficients
-data.frame(b = round(res[, 1], 2), p = format.pval(res[, 4], eps = 0.001, digits = 2))
+scores <- theme_scores(fit)        # 3 scores per customer: Product, Service, Price
+model  <- lm(survey$satisfaction ~ Product + Service + Price, data = scores)
+```
+
+```{r}
+#| echo: false
+#| fig-height: 2.6
+#| fig-width: 9
+res <- summary(model)$coefficients[-1, ]
+cf <- data.frame(theme = factor(rownames(res), levels = rev(c("Service", "Product", "Price"))),
+                 b = res[, 1],
+                 p = format.pval(res[, 4], eps = 0.001, digits = 2))
+ggplot(cf, aes(b, theme, fill = theme == "Service")) +
+  geom_col(width = .6) +
+  geom_text(aes(label = sprintf("%.2f  (p %s)", b, ifelse(grepl("<", p), p, paste("=", p)))),
+            hjust = -0.08, size = 5.5) +
+  scale_fill_manual(values = c(grey, gold), guide = "none") +
+  scale_x_continuous(limits = c(0, 1.25)) +
+  labs(x = "Link with overall satisfaction (regression coefficient b)", y = NULL) +
+  theme_minimal(base_size = 16) +
+  theme(plot.background = element_rect(fill = "#eef2f7", colour = NA))
 ```
 
 . . .
 
-**Result:** Service is most strongly **associated** with satisfaction (simulated, cross-sectional data → not proof of causality).
-**Recommendation:** prioritise **delivery, support, returns** and test the effect in a pilot before investing.
+**In plain words:** **Service** is most strongly linked to satisfaction. ⚠️ A link is **not proof of cause** (simulated data) → test it in a small pilot before investing.
 
 ::: notes
-Factor scores give every customer one value per factor. Regressing satisfaction on them shows which driver is most strongly associated with satisfaction. Careful: this is an association in simulated, cross-sectional data, not a proven causal effect. A real company should test it, e.g. with a pilot or A/B test. This is how factor analysis supports business decisions. The scores could also be used for customer segmentation (cluster analysis).
+theme_scores() gives every customer one score per theme and names them automatically (R's labels ML1-ML3 can change). lm() is a linear regression of overall satisfaction on the three scores. Service b = 0.89, Product 0.39, Price 0.17; all p < 0.05. It is an association in simulated, cross-sectional data, not a proven causal effect.
 :::
 
-## Where is it used in business?
+## Where is factor analysis used?
 
-- **Marketing:** drivers of satisfaction, SERVQUAL [@Parasuraman1988SERVQUAL]
-- **HR:** employee engagement surveys
-- **Finance:** common risk factors behind stock returns
+- **Marketing:** what drives customer satisfaction; the SERVQUAL service scale [@Parasuraman1988SERVQUAL]
+- **HR:** employee surveys (e.g. what drives motivation)
+- **Finance:** common risk factors behind many stock prices
 
-**Pitfalls**
+**Be careful:**
 
-- Bad questions → bad factors
-- Not only "eigenvalue > 1" [@Costello2005Best]
-- Names are interpretations → confirm with CFA
+- Bad questions → bad themes
+- Don't trust only the old rule "eigenvalue > 1" [@Costello2005Best]
+- Theme names are interpretations → check them with new data
 
-## Exercise (≈ 15 minutes)
+## Exercise: Kahoot quiz 🎮
 
-The data set `bfi` in `psych` contains **25 personality items** from 2,800 people [@Goldberg1999Broad].
+:::: {.columns}
+::: {.column width="62%"}
+1. Take your phone
+2. Go to **kahoot.it**
+3. Enter the **Game PIN** shown on the screen
+4. Choose a nickname
 
-```{r}
-#| eval: false
-install.packages(c("psych", "GPArotation"))   # only once
-library(psych)
-big5 <- na.omit(bfi[, 1:25])    # complete answers only (n = 2,436)
-```
+**10 short questions** about today's talk — fastest correct answers win!
+:::
+::: {.column width="38%"}
+![](qr_code.png){width="230"}
 
-1. Check suitability with `KMO()` and `cortest.bartlett()`.
-2. Use `fa.parallel()`: how many factors are suggested?
-3. Run `fa()` with **5 factors**, `rotate = "oblimin"`.
-4. Which items load on which factor? Name the factors (look at `?bfi`).
-5. **Business question:** How could an HR department use these factors?
+*No Kahoot? Scan the QR code → "Quiz" on my website.*
+:::
+::::
 
 ::: notes
-Give students about 15 minutes. Walk around and help. bfi has missing values in 364 rows; na.omit() keeps the 2,436 complete rows, so the sample size for Bartlett's test is correct. If install.packages takes long, students can work in pairs.
+Switch to Kahoot (browser tab), click Start and show the Game PIN. If Kahoot does not work, use the backup quiz on the website (quiz.html).
 :::
-
-## Exercise: solution (1/2)
-
-```{r}
-big5 <- na.omit(bfi[, 1:25])
-KMO(big5)$MSA
-format.pval(cortest.bartlett(cor(big5), n = nrow(big5))$p.value, eps = 0.001)
-set.seed(1)
-fa.parallel(big5, fa = "fa", plot = FALSE)$nfact
-```
-
-Suitable data (KMO ≈ 0.85). Parallel analysis suggests **6** factors, but the 6th contains only the two reverse-worded items O2 and O5 (≈ 3% of variance) → a **wording effect**, not a new trait → theory says **5**.
-
-## Exercise: solution (2/2)
-
-```{r}
-f5 <- fa(big5, nfactors = 5, rotate = "oblimin")
-L5 <- unclass(f5$loadings)
-apply(L5, 2, function(x) paste(rownames(L5)[abs(x) > 0.4], collapse = ", "))
-```
-
-**Big Five:** Neuroticism, Extraversion, Conscientiousness, Agreeableness, Openness.
-
-**HR use (example answer):** build balanced teams, plan training and development, design engagement surveys. Not as the only hiring criterion (fairness, data protection).
 
 ## Key takeaways
 
 :::: {.columns}
 ::: {.column width="68%"}
-- Factor analysis turns **many correlated variables** into **a few meaningful factors**
-- In R: `KMO()` → `fa.parallel()` → `fa()` → name → use scores
-- The analyst makes decisions: number of factors, rotation, names; **report them**
+- Factor analysis turns **many questions** into **a few meaningful themes**
+- In R: `KMO()` → `fa.parallel()` → `fa()` → name the themes → `lm()`
+- The analyst makes decisions → **report and check them**
 - Business value: focus on the **drivers that matter**
 :::
 ::: {.column width="32%"}
 ![](qr_code.png){width="210"}
 
-Slides, handout & code
+Slides, handout, code & quiz
 :::
 ::::
 
